@@ -60,9 +60,21 @@ h1 span{margin-left:1px}
 .lead,.section-copy,.bio p:not(.skills){font-size:clamp(17px,1.34vw,20px);line-height:1.59;color:#b6b9c3;letter-spacing:-.015em}
 .lead{max-width:28em;text-wrap:balance}
 .actions{gap:14px;margin:30px 0 26px}
-.social{gap:25px;font-size:14px;letter-spacing:-.015em;font-weight:480;color:var(--copy)}
+.social{gap:25px;font-size:14px;letter-spacing:-.015em;font-weight:480;color:var(--copy);flex-wrap:wrap;container-type:inline-size}
 .social a{gap:8px}
 .social .ico{width:18px;height:18px}
+.social:has(.downloads){row-gap:12px}
+.downloads{display:flex;align-items:center;column-gap:inherit;flex-wrap:wrap;color:var(--text)}
+.downloads a{min-height:34px;white-space:nowrap}
+.downloads .ico{color:var(--hot)}
+.connect .downloads{width:100%}
+@container (min-width:490px){
+  .intro .downloads{padding-left:20px;border-left:1px solid #393a41}
+  .intro .dl-label{display:none}
+}
+@container (max-width:489px){
+  .intro .downloads{width:100%}
+}
 .hero-art{height:100%;position:relative}
 #globe{position:absolute;width:126%;height:104%;left:-10%;top:-2%;touch-action:pan-y;cursor:grab;user-select:none}
 #globe:active{cursor:grabbing}

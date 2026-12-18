@@ -158,7 +158,7 @@
   rain.onclick=stopRain;term.onclose=stopRain;
   const names=['grounded','cybershell','depin','neurolock'];
   const commands={
-    help:()=>print('whoami · about · projects · papers · datasets · patents · experience · certs · skills · contact\ncat <grounded | cybershell | depin | neurolock>\ngoto <section> · open <github | orcid | linkedin | email>\nclear · exit · Tab completes a command · ↑ recalls history\nExtras: neofetch · matrix · panther · scan · nmap'),
+    help:()=>print('whoami · about · projects · papers · datasets · patents · experience · certs · skills · contact\ncat <grounded | cybershell | depin | neurolock>\ngoto <section> · open <github | orcid | linkedin | email | cv | resume>\nclear · exit · Tab completes a command · ↑ recalls history\nExtras: neofetch · matrix · panther · scan · nmap'),
     whoami:()=>print('Sumit Sunil Khurpade · WALTR0\nSystems & network security researcher · DKTE · Class of 2027'),
     about:()=>print($('.bio p').innerText),
     projects:()=>cards.forEach((c,i)=>print(names[i]+' — '+c.querySelector('h3').textContent,c.querySelector('.i-github').closest('a').href)),
@@ -175,7 +175,10 @@
       if(!allowed.includes(id)&&!Object.hasOwn(aliases,id))return print('Sections: '+allowed.join(', '));
       term.close();goto(id);
     },
-    open:id=>{const a=id==='email'?$('.email'):all('.intro .social a').find(el=>el.textContent.toLowerCase()===id);if(a)a.click();else print('Choose github, orcid, linkedin or email.');},
+    open:id=>{
+      const a=id==='email'?$('.email'):all('.intro .social a').find(el=>el.dataset.document===id||el.textContent.toLowerCase()===id);
+      if(a)a.click();else print('Choose github, orcid, linkedin, email, cv or resume.');
+    },
     panther:()=>print('  /\\_/\\\n ( •.• )   WALTR0\n  > ^ <'),
     matrix,scan:()=>print('Simulated scan · 4 manuscripts · 1 dataset · 1 panther'),
     nmap:()=>print('Fictional services: 22/ssh · 443/research · 1337/panther'),
