@@ -19,26 +19,6 @@
   document.addEventListener('click',e=>{if(!toggle.contains(e.target))menu(false);});
   document.addEventListener('focusin',e=>{if(!nav.contains(e.target)&&!toggle.contains(e.target))menu(false);});
   matchMedia('(max-width:800px)').addEventListener('change',()=>menu(false));
-  let sound=false,audio;
-  function tick(){
-    if(!sound||!audio)return;
-    const osc=audio.createOscillator(), gain=audio.createGain(),now=audio.currentTime;
-    osc.type='sine';osc.frequency.value=740;
-    osc.frequency.exponentialRampToValueAtTime(520,now+.065);
-    gain.gain.setValueAtTime(.027,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.1);
-    osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.11);
-  }
-  listen('audio',()=>{
-    try{
-      if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
-      if(audio.state==='suspended')audio.resume();
-      sound=!sound;
-      by('audio').setAttribute('aria-pressed',sound);
-      by('audio').title=sound?'Mute sound effects':'Enable sound effects';
-    }catch{by('audio').title='Audio unavailable';}
-  });
-  document.addEventListener('click',e=>{if(e.target.closest('a,button,summary'))tick();});
-
   const panel=by('publications'), cards=all('.paper');
   const links=all('nav a');
   const anchors=['research','experience','about','contact'].map(by);

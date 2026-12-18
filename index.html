@@ -27,6 +27,8 @@
 <script defer src="assets/land.js"></script>
 <script defer src="globe.js"></script>
 <script defer src="main.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="sound.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -60,9 +62,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap nav"><a href="#top" class="brand" aria-label="WALTR0 home"><img src="assets/panther.png" alt="" width="44" height="44">WALTR<span>0</span></a>
 <nav aria-label="Main navigation" id="primary"><a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-<div class="tools"><button class="square" id="audio" aria-label="Sound effects" aria-pressed="false" title="Enable sound effects"><svg class="ico i-mute" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mute"/></svg><svg class="ico i-sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
+<div class="tools"><button class="square" id="audio" aria-label="Music and sound effects" aria-pressed="false" title="Enable ambient music and sound effects"><svg class="ico i-mute" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mute"/></svg><svg class="ico i-sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
 <button id="termBtn" class="btn terminal" aria-keyshortcuts="`" aria-label="Open terminal" title="Open terminal (`)"><svg class="ico i-cmd" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cmd"/></svg><span>Terminal</span><kbd>`</kbd></button>
-<button class="square" id="hamburger" aria-label="Open menu" aria-controls="primary" aria-expanded="false"><svg class="ico i-menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="ico i-x" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div></div></header>
+<button class="square" id="hamburger" aria-label="Open menu" aria-controls="primary" aria-expanded="false"><svg class="ico i-menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="ico i-x" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div></div>
+<div class="reading" aria-hidden="true"></div></header>
 <main id="main">
 <div class="hero">
 <div class="wrap split">
@@ -147,7 +150,15 @@
 <p class="small note">All four manuscripts were submitted in December 2026. The IDs are journal tracking numbers. <a class="" href="https://orcid.org/0009-0007-9228-6585" target="_blank" rel="noopener noreferrer">ORCID <svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a></p>
 </section>
 <section id="open-source" class="band"><div class="wrap block pair">
-<div><div class="eyetag">Open science</div><h2>Data &amp; code</h2><p class="section-copy">The experiment behind Grounded Deception is available to reproduce offline.</p></div>
+<div><div class="eyetag">Open science</div><h2>Data &amp; code</h2><p class="section-copy">Each dot represents one file in the Grounded Deception study. Red marks a file whose contents changed.</p>
+<div class="comparison" hidden>
+  <div class="methods" role="group" aria-label="Compare file changes by rendering method">
+    <button type="button" aria-pressed="true">Global replacement</button>
+    <button type="button" aria-pressed="false">Field-aware prototype</button>
+  </div>
+  <canvas class="matrix" aria-hidden="true"></canvas>
+  <p class="result" role="status"><strong>68</strong> of 3,925 files changed</p>
+</div></div>
 <div class="resourcebox">
 <a class="" href="https://doi.org/10.17632/7trpvbxfn5.2" target="_blank" rel="noopener noreferrer"><svg class="ico i-db" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-db"/></svg><div><h3>Grounded Deception dataset</h3><p>Mendeley Data · Version 2 · CC BY 4.0</p><small>DOI 10.17632/7trpvbxfn5.2</small></div><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a>
 <a class="" href="https://github.com/waltr0/ai_Honeypot/tree/4e01a42232cbdc6eb2f6c40a65fc7c4ecb82e27c/research/fidelity_v2" target="_blank" rel="noopener noreferrer"><svg class="ico i-cmd" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cmd"/></svg><div><h3>Reproduce the experiment</h3><p>Python scripts, inputs and verification steps at the study revision.</p></div><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a>
@@ -156,16 +167,21 @@
 <section id="inventions" class="wrap block">
 <div class="section-head"><h2>Patents &amp; inventions</h2></div>
 <div class="duo">
-<article><p class="eyetag">Published patent application</p><h3>SHEcurity</h3>
+<article>
+<canvas class="blueprint wearable" width="560" height="186" aria-hidden="true" hidden></canvas>
+<p class="eyetag">Published patent application</p><h3>SHEcurity</h3>
 <p>As a co-inventor, I worked on an emergency response system that combines wearable sensors and voice recognition to detect distress and request help.</p>
 <p class="small">Indian application 202521056890 A<br>Filed 13 June 2025 · Published 11 July 2025</p>
-<div class="resources"><a class="" href="https://client2021.nsllegal.com/Public/JPatent/PJ_11Jul2025.pdf#page=320" target="_blank" rel="noopener noreferrer">Patent journal <svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a><a class="" href="https://youtu.be/sXHnRrnzJ6Y" target="_blank" rel="noopener noreferrer"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>Watch demo</a></div></article>
-<article><p class="eyetag">Decision support project</p><h3>Adaptive crop planning</h3>
+<div class="resources"><a class="" href="https://search.ipindia.gov.in/IPOJournal/Journal/ViewJournal?FileName=ipo-docs%5CIPIndia_Docs%5CPAT%5C2025%5C28_2025%5COfficial+Journal+%2828-2025%29+11.07.2025%29+1st+part.pdf#page=320" target="_blank" rel="noopener noreferrer">Patent journal <svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a><a class="" href="https://youtu.be/sXHnRrnzJ6Y" target="_blank" rel="noopener noreferrer"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>Watch demo</a></div></article>
+<article>
+<canvas class="blueprint terrain" width="560" height="186" aria-hidden="true" hidden></canvas>
+<p class="eyetag">Decision support project</p><h3>Adaptive crop planning</h3>
 <p>What if every farm follows the same crop recommendation? This project models how widespread adoption could affect prices and uses that risk to rank alternative crops.</p>
 <p class="small">Adaptive Agricultural Decision Support System with Integrated Market Risk Optimization</p>
 <div class="resources"><a class="" href="https://youtu.be/9a0QxTq9SR4" target="_blank" rel="noopener noreferrer"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>Watch demo</a></div></article></div>
 </section>
-<section id="experience" class="band"><div class="wrap block pair"><div><div class="eyetag">2024 – 2026</div><h2>Experience</h2><p class="section-copy">Three internships and a practical training program in cybersecurity.</p></div>
+<section id="experience" class="band"><div class="wrap block pair"><div><div class="eyetag">2024 – 2026</div><h2>Experience</h2><p class="section-copy">Three internships and a practical training program in cybersecurity.</p>
+<canvas class="layers" width="420" height="340" aria-hidden="true" hidden></canvas></div>
 <div class="timeline"><article><time>Nov 2025 – May 2026</time><h3>Ethical Hacking Intern</h3><strong>InLighnX Global</strong><p>I built Neural-IoT, the Docker-based SSH honeypot that led to Grounded Deception. I used generative models for device personas and studied how the system responded in a controlled lab.</p></article>
 <article><time>Dec 2025 – Jan 2026</time><h3>Cybersecurity Trainee</h3><strong>SunBeam Infotech, Pune</strong><p>I completed the practical cybersecurity program with an A+ grade.</p></article>
 <article><time>Jul – Oct 2025</time><h3>Cybersecurity Intern</h3><strong>NullClass</strong><p>I assessed vulnerabilities and documented findings across applied security exercises.</p></article>
@@ -190,7 +206,9 @@
 <button data-image="assets/certificates/6.jpg"><span>DIPEX · Kolhapur<small>SRIJAN · 2025</small></span><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></button>
 <button data-image="assets/certificates/7.jpg"><span>Certificate A<small>NCC</small></span><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></button></details></div></div>
 </section>
-<section class="contact band" id="contact"><div class="wrap block pair"><div><div class="eyetag">Contact</div><h2>Get in touch<span>.</span></h2>
+<section class="contact band" id="contact">
+<canvas class="waves" aria-hidden="true" hidden></canvas>
+<div class="wrap block pair"><div><div class="eyetag">Contact</div><h2>Get in touch<span>.</span></h2>
 <p class="section-copy">I’m interested in research collaborations and student research assistant opportunities in systems and network security.</p></div>
 <div class="connect"><a href="mailto:sumitkhurpade3@gmail.com" class="email">sumitkhurpade3@gmail.com <svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a><button class="square" id="copy" aria-label="Copy email address" title="Copy email address"><svg class="ico i-copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg></button><span id="copyStatus" role="status"></span>
 <div class="social"><a class="" href="https://github.com/waltr0" target="_blank" rel="noopener noreferrer"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub</a><a class="" href="https://orcid.org/0009-0007-9228-6585" target="_blank" rel="noopener noreferrer"><svg class="ico i-orcid" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-orcid"/></svg>ORCID</a><a class="" href="https://www.linkedin.com/in/sumit-khurpade-05a43b2a1/" target="_blank" rel="noopener noreferrer"><svg class="ico i-linkedin" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-linkedin"/></svg>LinkedIn</a>
