@@ -21,7 +21,7 @@
   matchMedia('(max-width:800px)').addEventListener('change',()=>menu(false));
   const panel=by('publications'), cards=all('.paper');
   const links=all('nav a');
-  const anchors=['research','experience','about','contact'].map(by);
+  const anchors=['research','agenda','experience','about','contact'].map(by);
   let scheduled=false;
   function highlight(){
     let active=anchors.filter(el=>el.getBoundingClientRect().top<innerHeight*.36).at(-1)?.id;
@@ -47,11 +47,12 @@
     id=Object.hasOwn(aliases,id)?aliases[id]:id;
     const el=by(id==='publications'?'research':id);
     if(!el)return;
+    if(el.matches('.paper'))layout(false);
     if(id==='publications'||id==='research')layout(id==='publications');
     if(write&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
     el.scrollIntoView({behavior:write&&!reduced.matches?'smooth':'instant',block:'start'});
     if(write){
-      const section=el.querySelector('h2,h1')||el;
+      const section=el.querySelector('h2,h1,h3')||el;
       section.setAttribute('tabindex','-1');section.focus({preventScroll:true});
       section.addEventListener('blur',()=>section.removeAttribute('tabindex'),{once:true});
     }
@@ -138,20 +139,21 @@
   rain.onclick=stopRain;term.onclose=stopRain;
   const names=['grounded','cybershell','depin','neurolock'];
   const commands={
-    help:()=>print('whoami · about · projects · papers · datasets · patents · experience · certs · skills · contact\ncat <grounded | cybershell | depin | neurolock>\ngoto <section> · open <github | orcid | linkedin | email | cv | resume>\nclear · exit · Tab completes a command · ↑ recalls history\nExtras: neofetch · matrix · panther · scan · nmap'),
+    help:()=>print('whoami · about · projects · papers · datasets · patents · experience · certs · skills · agenda · contact\ncat <grounded | cybershell | depin | neurolock>\ngoto <section> · open <github | orcid | linkedin | email | cv | resume>\nclear · exit · Tab completes a command · ↑ recalls history\nExtras: neofetch · matrix · panther · scan · nmap'),
     whoami:()=>print('Sumit Sunil Khurpade · WALTR0\nSystems & network security researcher · DKTE · Class of 2027'),
     about:()=>print($('.bio p').innerText),
     projects:()=>cards.forEach((c,i)=>print(names[i]+' — '+c.querySelector('h3').textContent,c.querySelector('.i-github').closest('a').href)),
     papers:()=>cards.forEach(c=>print(c.querySelector('h4').textContent+'\n'+c.querySelector('.venue').textContent+' · '+c.querySelector('.sid').textContent+' · Submitted',c.querySelector('.pdf').href)),
     cat:a=>{const i=names.indexOf(({honeypot:'grounded',deception:'grounded',biometric:'neurolock',copilot:'cybershell'})[a]||a);if(i<0)return print('Choose '+names.join(', '));print(cards[i].querySelector('.summary').textContent);},
-    datasets:()=>print('Mendeley Data · Grounded Deception V2 · 10.17632/7trpvbxfn5.2',$('.resourcebox a').href),
+    datasets:()=>cards.forEach(c=>print(c.querySelector('h3').textContent+' · result tables and offline checks',c.querySelector('[download]').href)),
+    agenda:()=>all('.directions h3').forEach(h=>print(h.textContent)),
     patents:()=>print('SHEcurity · Published Indian application 202521056890 A\nAdaptive crop planning · Decision support project'),
     certs:()=>certs.forEach(c=>print(c.querySelector('span').firstChild.textContent+' · '+c.querySelector('small').textContent)),
     experience:()=>all('.timeline article').forEach(c=>print(c.querySelector('strong').textContent+' — '+c.querySelector('h3').textContent)),
     skills:()=>print($('.skills').textContent),
     contact:()=>{print(email,'mailto:'+email);all('.intro .social a').forEach(a=>print(a.textContent,a.href));},
     goto:id=>{
-      const allowed=['top','research','publications','inventions','experience','about','contact','open-source'];
+      const allowed=['top','research','publications','agenda','inventions','experience','about','contact','open-source'];
       if(!allowed.includes(id)&&!Object.hasOwn(aliases,id))return print('Sections: '+allowed.join(', '));
       term.close();goto(id);
     },

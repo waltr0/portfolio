@@ -190,48 +190,15 @@
     for(const [u,v] of [[.12,.37],[.34,.5],[.73,.55],[.9,.24]])beacon(ctx,...curve(u+.1*p,v),1.7);
   }
 
-  // Zero-based rows where global_changed=1. All field_changed values are 0.
-  // waltr0/ai_Honeypot @ 4e01a42, research/fidelity_v2/data/documents.csv
-  const changedRows=new Set([82,107,373,474,496,499,1555,1677,1689,2327,2485,2517,2721,2732,2734,2742,2768,2769,2794,3249,3507,3514,3519,3529,3530,3531,3533,3566,3577,3578,3580,3583,3594,3595,3609,3611,3646,3671,3675,3676,3683,3684,3689,3711,3712,3713,3714,3716,3719,3720,3722,3725,3760,3777,3779,3824,3825,3827,3830,3831,3851,3852,3854,3866,3879,3883,3900,3924]);
-  const comparison=$('.comparison'), methods=all('.methods button');
-  let prototype=false;
-  function matrix(ctx,p,w,h) {
-    const count=3925;
-    const columns=round(Math.sqrt(count*w/h)), rows=Math.ceil(count/columns);
-    const dx=w/columns, dy=h/rows, size=min(dx,dy)*.56;
-    const sweep=(p*1.32-.07)*columns;
-    for(let i=0;i<count;i++){
-      const col=i%columns,row=Math.floor(i/columns);
-      const x=dx*(col+.5),y=dy*(row+.5);
-      const highlight=!prototype&&changedRows.has(i);
-      const shine=max(0,1-abs(col-sweep)/9);
-      if(highlight){
-        aura(ctx,x,y,size*3.2,'#ff2441',.45);
-        dot(ctx,x,y,size*.88,'#ff5361');
-      }else{
-        ctx.globalAlpha=.28+shine*.52;
-        ctx.fillStyle=ice;
-        ctx.fillRect(x-size/2,y-size/2,size,size);
-      }
-    }
-  }
-  methods.forEach((button,i)=>button.addEventListener('click',()=>{
-    prototype=Boolean(i);
-    comparison.classList.toggle('clean',prototype);
-    methods.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i));
-    $('.result strong').textContent=prototype?'0':String(changedRows.size);
-    invalidate();
-  }));
-
   const figures=[];
   function figure(sel,draw,w,h) {
     const canvas=$(sel), ctx=canvas.getContext('2d');
     if(!ctx)return;
-    if(draw===matrix)comparison.hidden=false;
+
     canvas.hidden=false;
     figures.push({canvas,ctx,draw,w,h});
   }
-  figure('.matrix',matrix);
+
   figure('.wearable',wearable,560,186);
   figure('.terrain',terrain,560,186);
   figure('.layers',stack,420,340);
@@ -284,9 +251,9 @@
       const width=round(b.width*dpr),height=round(b.height*dpr);
       let t=ready ? .58 : progress(b,H);
       if(draw===waves)t=ready ? .44 : sat((H-b.top)/(b.height+94));
-      if(draw===matrix)t=ready?1:smooth(t*2);
+
       const layer=ready?1:position;
-      const key=[width,height,t.toFixed(3),draw===stack?layer.toFixed(3):'',draw===matrix?prototype:''].join(':');
+      const key=[width,height,t.toFixed(3),draw===stack?layer.toFixed(3):''].join(':');
       if(f.last===key)return;
       f.last=key;
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
@@ -300,7 +267,7 @@
   }
 
   // Progressive enhancement: late scripts or disabled animation never hide content.
-  const targets=all('.section-head,.paper,.resourcebox>a,.duo article,.timeline article,.bio>div,.roles,.certificates,.contact .pair');
+  const targets=all('.section-head,.paper,.directions article,.duo article,.timeline article,.bio>div,.roles,.certificates,.contact .pair');
   if('IntersectionObserver' in window) {
     const arrival=new IntersectionObserver(entries=>{
       for(const e of entries) {
