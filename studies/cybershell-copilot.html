@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CyberShell Copilot — Sumit Sunil Khurpade | WALTR0</title>
-<meta name="description" content="Can a stricter warning threshold distinguish listing files from deleting them? The strict policy separated 34 of 217 matched pairs. In the remaining 183, both commands scored zero.">
+<meta name="description" content="Do shell warnings catch more removal requests at the same alert budget? Among 448 searches mentioning removal, the strict policy flagged 73. At the same budget of 304 alerts, the action-aware rule would flag 75.88 on average.">
 <meta name="theme-color" content="#090a0d">
 <link rel="canonical" href="https://portfolio-theta-nine-0he6xfu0m8.vercel.app/studies/cybershell-copilot.html">
 <link rel="icon" href="../assets/panther.png">
@@ -46,36 +46,43 @@
 <main id="main">
 <div class="study-lead"><div class="wrap evidence-grid">
 <div><div class="eyetag">Security tooling</div><h1>CyberShell Copilot<span>.</span></h1>
-<p class="lead">Can a stricter warning threshold distinguish listing files from deleting them?</p>
+<p class="lead">Do shell warnings catch more removal requests at the same alert budget?</p>
 <div class="resources"><a class="pdf" href="../papers/CyberShell-Copilot.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read paper for CyberShell Copilot"><svg class="ico i-page" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-page"/></svg>Read paper</a><a class="source" href="https://github.com/waltr0/smartTerminal" target="_blank" rel="noopener noreferrer" aria-label="Code for CyberShell Copilot"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>Code</a><a href="../results/cybershell-copilot.zip" download aria-label="Download result tables and checks for CyberShell Copilot"><svg class="ico i-download" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>Results</a></div></div>
-<div class="plotbox"><div class="tag"><span>02</span>Pairs distinguished</div>
+<div class="plotbox"><div class="tag"><span>02</span>Alerts by policy</div>
 <div class="comparison" data-figure="1">
-<p class="chart-caption">Each mark represents a matched pair of commands. Red marks a pair where only one command raised an alert.</p>
+<p class="chart-caption">Alerts among 448 searches whose descriptions mention removal. Compare the observed counts with a limit of 304 alerts across all 10,624 commands.</p>
 <div class="methods" role="group" aria-label="Compare study conditions">
-<button type="button" aria-pressed="true">Default policy</button>
-<button type="button" aria-pressed="false">Strict policy</button>
+<button type="button" aria-pressed="true">Observed alerts</button>
+<button type="button" aria-pressed="false">Equal budget</button>
 </div>
 <canvas class="matrix" aria-hidden="true"></canvas>
 <p class="result" role="status"></p><span class="chart-text sr"></span>
-<noscript>The strict policy separated 34 of 217 matched pairs. In the remaining 183, both commands scored zero.</noscript></div></div>
+<noscript>Among 448 searches mentioning removal, the strict policy flagged 73. At the same budget of 304 alerts, the action-aware rule would flag 75.88 on average.</noscript></div></div>
 </div></div>
 <section class="wrap block approach"><div class="eyetag">Study design</div>
 <h2>How the experiment worked</h2>
-<ol class="flow"><li><span class="tag"><span>01</span>Input</span><strong>10,624 strings</strong><p>Distinct commands from the NL2Bash corpus</p></li><li><span class="tag"><span>02</span>Comparison</span><strong>217 matched pairs</strong><p>Compare a removal request with a listing request</p></li><li><span class="tag"><span>03</span>Measurement</span><strong>Alert status</strong><p>Count pairs where only one action triggers a warning</p></li></ol>
-<div class="explain"><div><h3>Method</h3><p>The packaged benchmark checks 135 command decisions and eight suggestion statuses. A separate corpus evaluation grouped repeated NL2Bash strings and used both syntax and English descriptions to select 217 removal requests. Each was paired with a listing request.</p></div><div><h3>Findings</h3><p>The default policy distinguished none of the pairs by alert status. A stricter threshold separated 34. In the other 183 pairs, both actions received the same score of zero. A threshold based on that score must treat them alike.</p><p>Across the larger corpus the alert count rose from 182 to 304. That increase alone tells us little about whether the extra alerts distinguish changes in intent.</p></div>
-<div><h3>Limitations</h3><p>The comparison measures static alerts. It cannot tell us whether a warning helps someone avoid a mistake.</p></div>
-<div><h3>Next question</h3><p>Would users make fewer mistakes if warnings described the expected change to files instead of showing only a risk level?</p></div></div></section>
+<ol class="flow">
+<li><span class="tag"><span>01</span>Input</span><strong>10,624 commands</strong><p>Group duplicate command strings in the NL2Bash corpus.</p></li>
+<li><span class="tag"><span>02</span>Comparison</span><strong>448 searches</strong><p>Count alerts on a separate set of searches whose descriptions mention removal.</p></li>
+<li><span class="tag"><span>03</span>Budget</span><strong>304 alerts</strong><p>Give both policies the same number of alerts across the full corpus.</p></li>
+</ol>
+<div class="explain">
+<div><h3>Method</h3><p>The strict policy distinguished 34 of 217 matched removal and listing requests. In the other 183 pairs both commands scored zero. A second rule checked where removal terms appeared in each command.</p><p>To compare the policies on fresh examples, I counted alerts on 448 additional searches whose descriptions mentioned removal.</p></div>
+<div><h3>Findings</h3><p>The action-aware rule flagged 280 of those searches, compared with 73 for the strict policy. It also raised 682 alerts overall, more than twice the strict policy’s 304.</p><p>Keeping the 182 default alerts left 122 slots. Allocating those slots uniformly among the 500 new candidates gave an expected 75.88 alerts in the group. Limiting the budget to searches alone reduced that estimate to 63.46.</p></div>
+<div><h3>Limitations</h3><p>A description can indicate intent without establishing danger. The expected counts depend on how the remaining alerts are allocated. The study did not measure whether anyone avoided a mistake.</p><p>File layout matters too. Across four layouts, any rule using only the 144 fixed command texts had to disagree with a policy that warns on two or more files in at least 144 of 576 cases.</p></div>
+<div><h3>Next question</h3><p>At the same warning frequency, would showing people how many files a command affects help them avoid unintended deletions?</p></div>
+</div></section>
 <section class="band"><div class="wrap block evidence-grid">
 <div class="verify"><div class="eyetag">Open science</div><h2>Check the results</h2>
 <p>Extract the ZIP and run this command in the extracted study folder with Python 3.10 or later.</p>
 <code>python verify_counts.py</code>
 <p>The script checks the table hashes and recomputes the reported counts or averages offline. It does not rerun the original experiment.</p></div>
-<div class="resourcebox"><a href="../results/cybershell-copilot.zip" download><svg class="ico i-db" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-db"/></svg><div><h3>Result tables &amp; checks</h3><p>CSV files, a guide and an offline Python check · ZIP, 5 KB</p></div><svg class="ico i-down" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
+<div class="resourcebox"><a href="../results/cybershell-copilot.zip" download><svg class="ico i-db" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-db"/></svg><div><h3>Result tables &amp; checks</h3><p>CSV files, a guide and an offline Python check · ZIP, 6 KB</p></div><svg class="ico i-down" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
 <a class="" href="https://github.com/waltr0/smartTerminal/tree/6ae077fb0706766374adea3ca87639fdd04aab95" target="_blank" rel="noopener noreferrer"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg><div><h3>Advisor code</h3><p>CyberShell 0.2.0 and its original 143 regression cases. <small>smartTerminal · 6ae077fb07</small></p></div><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a>
 <a class="" href="https://github.com/TellinaTool/nl2bash/tree/d6b9f5bdff45621d190134e31ab63b7bf7002190/data/bash" target="_blank" rel="noopener noreferrer"><svg class="ico i-link" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-link"/></svg><div><h3>NL2Bash corpus</h3><p>Source of the external command descriptions and strings.</p></div><svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a></div></div></section>
-<section class="wrap block citation"><div class="eyetag">Journal submission</div><h2>Limits of Threshold Tuning in CyberShell Copilot</h2>
-<p class="venue">Journal of Universal Computer Science</p><div class="metadata"><span>Submitted 13 Dec 2026</span>
-<details class="tracking"><summary>Submission details</summary><div><span class="sid">ID 227569</span>
+<section class="wrap block citation"><div class="eyetag">Journal submission</div><h2>Evaluating shell warnings for file removal under equal alert budgets</h2>
+<p class="venue">Journal of Computer Security</p><div class="metadata"><span>Submitted 27 Dec 2026</span>
+<details class="tracking"><summary>Submission details</summary><div><span class="sid">ID JCS-26-1185</span>
 <a class="mirror" href="https://drive.google.com/file/d/1HkcGDqiC7w9pOjzwyGqPyptaszytxVPA/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Google Drive for CyberShell Copilot">Drive copy <svg class="ico i-ext" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ext"/></svg></a></div></details></div>
 <div class="resources"><a class="pdf" href="../papers/CyberShell-Copilot.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read paper for CyberShell Copilot"><svg class="ico i-page" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-page"/></svg>Read paper</a></div></section>
 </main>

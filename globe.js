@@ -9,8 +9,29 @@
   const {PI, sin, cos, sqrt, max, min} = Math, rad = PI/180, TAU = PI*2;
   let seed = 1593;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const cities = [[74.46,16.69],[8.7,49.5],[-.13,51.5],[31,30],[103.8,1.4],[139.7,35.7],[116.4,39.9],[18.4,-33.9],[55,25],[36.8,-1.28],[82,55],[121,-29],[-17,15]];
-  const routes = [[0,1,.27],[0,5,.34],[0,4,.16],[0,7,.33],[0,8,.15],[0,10,.21],[0,9,.19],[1,7,.25],[1,6,.3],[2,3,.23],[4,5,.25],[3,8,.18],[4,11,.26],[9,7,.19],[3,12,.32]];
+  // City centres in longitude, latitude order. Routes use names so reordering
+  // the markers cannot silently change their destinations.
+  const cities = {
+    Frankfurt: [8.6821, 50.1109],
+    Paris: [2.3522, 48.8566],
+    'New York': [-74.0060, 40.7128],
+    Shanghai: [121.4737, 31.2304],
+    Tokyo: [139.6503, 35.6762],
+    Yellowknife: [-114.3725, 62.4541],
+    Zurich: [8.5417, 47.3769],
+    Edinburgh: [-3.1883, 55.9533],
+    Giza: [31.2086, 30.0094],
+    Dubai: [55.2708, 25.2048]
+  };
+  const names = Object.keys(cities);
+  const routes = [
+    ['New York','Paris',.21], ['Edinburgh','Yellowknife',.18],
+    ['Yellowknife','Tokyo',.16], ['Frankfurt','Shanghai',.22],
+    ['Dubai','Tokyo',.21], ['Giza','Zurich',.13], ['Frankfurt','Dubai',.17],
+    ['Tokyo','Shanghai',.07], ['Yellowknife','New York',.12],
+    ['New York','Edinburgh',.16], ['Edinburgh','Frankfurt',.05],
+    ['Paris','Zurich',.025], ['Dubai','Giza',.09], ['Shanghai','Dubai',.15]
+  ];
   const stars = Array.from({length:490},()=>[rnd(),rnd(),rnd(),rnd()]);
   const land = [];
   for (const [x,y] of landPoints) {
@@ -22,7 +43,10 @@
     }
   }
   const glyphs = '0101010011:+/{}<>×';
-  let w,h,dpr,r,cx,cy,angle=56,tilt=21,cl,sl,ct,st,nodes,paths;
+  // A northern view keeps all ten markers visible on load and on reset.
+  const home = {angle:34,tilt:54};
+  let w,h,dpr,r,cx,cy,angle=home.angle,tilt=home.tilt,cl,sl,ct,st,nodes,paths;
+  let selected=null, labelTimer;
   let paused=reduce.matches,onScreen=true,drag=null,raf=0,last=0,elapsed=0;
   function proj(lon,lat){
     const t=lon*rad, p=lat*rad;
@@ -111,19 +135,26 @@
     shade.addColorStop(0,'#090a0c00');shade.addColorStop(.5,'#090a0c00');shade.addColorStop(1,'#06070ce3');
     g.fillStyle=shade;g.fillRect(-r,-r,2*r,2*r);g.restore();
     circle(g,0,0,r,'#c0cada65',.8);
-    nodes=cities.map(c=>proj(...c));paths=routes.map(([a,b,k])=>arc(nodes[a],nodes[b],k));
+    nodes=Object.fromEntries(names.map(name=>[name,proj(...cities[name])]));
+    paths=routes.map(([a,b,k])=>arc(nodes[a],nodes[b],k));
     paths.forEach((p,i)=>{
       line(g,p,'#f8193325',3.8*scale);
       line(g,p,i<7?'#ff4354df':'#ff364795',i<7?1.05:.8);
     });
-    nodes.forEach(([x,y,z],i)=>{
+    names.forEach(name=>{
+      const [x,y,z]=nodes[name];
       if(z<0)return;
-      const sz=i?1:1.6;
-      glow(g,r*x,r*y,sz*r*.11,.93);
+      // Keep nearby European markers distinct without shifting their positions.
+      let sz=1.08;
+      for(const other of names){
+        if(other===name||nodes[other][2]<0)continue;
+        const [u,v]=nodes[other];
+        sz=min(sz,max(.54,Math.hypot(x-u,y-v)*14));
+      }
+      glow(g,r*x,r*y,sz*r*.092,.93);
       circle(g,r*x,r*y,r*.027*sz,'#ff354aa0',.9);
       circle(g,r*x,r*y,r*.014*sz,'#ff3248');
       circle(g,r*x,r*y,r*.007*sz,'#fff3db');
-      if(!i)circle(g,r*x,r*y,r*.072,'#ff525c99',.9);
     });
     paint();
   }
@@ -138,8 +169,36 @@
       const x=r*(p[0]+(q[0]-p[0])*(pos-k)),y=r*(p[1]+(q[1]-p[1])*(pos-k));
       glow(ctx,x,y,10,.94);circle(ctx,x,y,max(1.1,r*.006),'#ffd7c9');
     });
-    const [x,y,z]=nodes[0],f=t%2/2;
+    const [x,y,z]=nodes[names[Math.floor(t/2)%names.length]],f=t%2/2;
     if(z>0){ctx.globalAlpha=1-f;circle(ctx,x*r,y*r,(.04+f*.13)*r,'#ff6269',1);ctx.globalAlpha=1;}
+    if(selected && nodes[selected][2]>=0){
+      const [a,b]=nodes[selected];
+      const label=selected==='Dubai'?'Dubai, UAE':selected;
+      ctx.font='600 11px Jet, monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const width=ctx.measureText(label).width+18;
+      const bound=max(0,r*1.08-width/2);
+      const left=max(-bound,min(bound,a*r)),top=b*r+(b<-.7?24:-24);
+      ctx.fillStyle='#0b0c11f5';ctx.fillRect(left-width/2,top-11,width,22);
+      ctx.strokeStyle='#ff525c95';ctx.lineWidth=1;ctx.strokeRect(left-width/2,top-11,width,22);
+      ctx.fillStyle='#fff';ctx.fillText(label,left,top);
+    }
+  }
+  function labelCity(event){
+    if(!nodes)return;
+    const bounds=view.getBoundingClientRect();
+    let next=null,closest=event.pointerType==='touch'?20:12;
+    for(const name of names){
+      const [x,y,z]=nodes[name];
+      if(z<0)continue;
+      const distance=Math.hypot(event.clientX-bounds.left-cx-r*x,event.clientY-bounds.top-cy-r*y);
+      if(distance<closest){closest=distance;next=name;}
+    }
+    if(selected!==next){selected=next;paint();}
+  }
+  function hideLabel(){
+    clearTimeout(labelTimer);
+    if(selected){selected=null;paint();}
   }
   function resize(){
     w=view.clientWidth;h=view.clientHeight;if(!w||!h)return;
@@ -161,17 +220,24 @@
   }
   view.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
+    clearTimeout(labelTimer);
+    labelCity(e);
+    if(e.pointerType!=='mouse')labelTimer=setTimeout(hideLabel,2600);
     drag=[e.clientX,e.clientY,angle,tilt];view.setPointerCapture(e.pointerId);
   });
   let pending=false;
   view.addEventListener('pointermove',e=>{
-    if(!drag)return;
+    if(!drag){if(e.pointerType==='mouse')labelCity(e);return;}
+    if(selected&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)return;
+    hideLabel();
     angle=drag[2]-(e.clientX-drag[0])*.32;
     tilt=max(-70,min(70,drag[3]+(e.clientY-drag[1])*.27));
     if(!pending){pending=true;requestAnimationFrame(()=>{render();pending=false;});}
   });
   view.addEventListener('lostpointercapture',()=>drag=null);
-  view.addEventListener('dblclick',()=>{angle=56;tilt=21;render();});
+  view.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideLabel();});
+  view.addEventListener('pointercancel',hideLabel);
+  view.addEventListener('dblclick',()=>{hideLabel();angle=home.angle;tilt=home.tilt;render();});
   motion.addEventListener('click',()=>{paused=!paused;run();});
   document.addEventListener('visibilitychange',run);
   reduce.addEventListener('change',()=>{paused=reduce.matches;run();});

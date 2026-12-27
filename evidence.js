@@ -83,49 +83,25 @@
     ]
   },
   {
-    "caption": "Each mark represents a matched pair of commands. Red marks a pair where only one command raised an alert.",
+    "caption": "Alerts among 448 searches whose descriptions mention removal. Compare the observed counts with a limit of 304 alerts across all 10,624 commands.",
     "labels": [
-      "Default policy",
-      "Strict policy"
+      "Observed alerts",
+      "Equal budget"
     ],
     "values": [
-      [],
       [
-        1,
-        2,
-        4,
-        5,
-        6,
-        10,
-        11,
-        14,
-        26,
-        28,
-        30,
-        44,
-        46,
-        71,
-        75,
-        76,
-        103,
-        104,
-        121,
-        126,
-        130,
-        131,
-        133,
-        148,
-        149,
-        161,
-        163,
-        166,
-        188,
-        189,
-        193,
-        198,
-        202,
-        206
+        73,
+        280
+      ],
+      [
+        73,
+        75.88
       ]
+    ],
+    "groupSize": 448,
+    "totals": [
+      304,
+      682
     ]
   },
   {
@@ -192,7 +168,7 @@
     if(!w||!h||b.bottom<0||b.top>innerHeight)return;
     const dpr=Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
     const sweep=reduced.matches?2:(innerHeight-b.top)/(innerHeight+h)*2-.27;
-    const key=[study,mode,w,h,dpr,study<2?sweep.toFixed(3):''].join(':');
+    const key=[study,mode,w,h,dpr,study===0?sweep.toFixed(3):''].join(':');
     if(last===key)return;
     last=key;
     const width=Math.round(w*dpr),height=Math.round(h*dpr);
@@ -202,16 +178,29 @@
     const data=figures[study].values[mode];
     const active=new Set(data);
     const red='#ff5162',lit='#ffb3bc',light='#e0e7f6',grey='#96a3bb';
-    if(study<2){
-      const total=study===0?3925:217;
-      const cols=study===1?(w<360?22:31):Math.round(Math.sqrt(total*w/h));
-      const dx=w/cols,dy=h/Math.ceil(total/cols),size=Math.min(dx,dy)*(study===0?.54:.52);
+    if(study===1){
+      const max=figures[1].groupSize;
+      ctx.font=(w<330?'11px':'13px')+' Jet, monospace';
+      data.forEach((value,row)=>{
+        const y=h*(.19+.50*row),x=2,span=w-4;
+        const expected=mode===1&&row===1;
+        ctx.textAlign='left';ctx.fillStyle=light;
+        ctx.fillText(row?'Action-aware':'Strict',x,y,w*.46);
+        ctx.textAlign='right';ctx.fillStyle=expected?lit:light;
+        ctx.fillText(value+(expected?' expected':' observed'),w-x,y,w*.51);
+        ctx.fillStyle='#292d38';ctx.fillRect(x,y+10,span,12);
+        ctx.fillStyle=row?red:grey;ctx.fillRect(x,y+10,span*value/max,12);
+      });
+    }else if(study===0){
+      const total=3925;
+      const cols=Math.round(Math.sqrt(total*w/h));
+      const dx=w/cols,dy=h/Math.ceil(total/cols),size=Math.min(dx,dy)*.54;
       for(let i=0;i<total;i++){
         const x=dx*(i%cols+.5),y=dy*(Math.floor(i/cols)+.5);
         if(active.has(i)){
           ctx.globalAlpha=1;
           ctx.fillStyle=red;ctx.shadowBlur=8;ctx.shadowColor='#f91e43';
-          ctx.beginPath();ctx.arc(x,y,size*(study===0?.86:.59),0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.arc(x,y,size*.86,0,Math.PI*2);ctx.fill();
           ctx.shadowBlur=0;
         }else{
           ctx.globalAlpha=.33+.46*Math.max(0,1-Math.abs(x/w-sweep)*9);
@@ -261,13 +250,14 @@
       el.textContent=entry.labels[j];el.setAttribute('aria-pressed',mode===j);
     });
     const count=values.length;
-    const result=[count+' of 3,925 files changed',count+' of 217 pairs distinguished',
+    const result=[count+' of 3,925 files changed',mode?'304 total alerts per policy':figures[1].totals.join(' vs ')+' total alerts',
       count+' of 9 claims passed without a flag',values[0]+'% at 2 s · '+values[3]+'% at 8 s'][study];
     root.classList.toggle('clean',!count);
     status.textContent=result;
     root.querySelector('.chart-text').textContent=study===3?
       values.map((v,j)=>((j+1)*2)+' seconds: '+v+'%').join('. '):
-      study===2?'Unflagged cases: '+values.join(', '):'';
+      study===2?'Unflagged cases: '+values.join(', '):
+      study===1?'Strict policy: '+values[0]+' observed. Action-aware rule: '+values[1]+(mode?' expected.':' observed.') : '';
     request();
   }
   tabs.forEach((el,i)=>el.addEventListener('click',()=>show(i,0)));
