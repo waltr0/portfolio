@@ -12,6 +12,7 @@
   // City centres in longitude, latitude order. Routes use names so reordering
   // the markers cannot silently change their destinations.
   const cities = {
+    Buldana: [76.18457, 20.52933], // https://www.geonames.org/1275117/buldana.html
     Frankfurt: [8.6821, 50.1109],
     Paris: [2.3522, 48.8566],
     'New York': [-74.0060, 40.7128],
@@ -30,7 +31,8 @@
     ['Dubai','Tokyo',.21], ['Giza','Zurich',.13], ['Frankfurt','Dubai',.17],
     ['Tokyo','Shanghai',.07], ['Yellowknife','New York',.12],
     ['New York','Edinburgh',.16], ['Edinburgh','Frankfurt',.05],
-    ['Paris','Zurich',.025], ['Dubai','Giza',.09], ['Shanghai','Dubai',.15]
+    ['Paris','Zurich',.025], ['Dubai','Giza',.09], ['Shanghai','Dubai',.15],
+    ['Dubai','Buldana',.05], ['Buldana','Shanghai',.09]
   ];
   const stars = Array.from({length:490},()=>[rnd(),rnd(),rnd(),rnd()]);
   const land = [];
@@ -43,7 +45,7 @@
     }
   }
   const glyphs = '0101010011:+/{}<>×';
-  // A northern view keeps all ten markers visible on load and on reset.
+  // A northern view keeps every marker visible on load and on reset.
   const home = {angle:34,tilt:54};
   let w,h,dpr,r,cx,cy,angle=home.angle,tilt=home.tilt,cl,sl,ct,st,nodes,paths;
   let selected=null, labelTimer;
@@ -155,6 +157,7 @@
       circle(g,r*x,r*y,r*.027*sz,'#ff354aa0',.9);
       circle(g,r*x,r*y,r*.014*sz,'#ff3248');
       circle(g,r*x,r*y,r*.007*sz,'#fff3db');
+      if(name==='Buldana')circle(g,r*x,r*y,max(8,r*.05),'#ffb3bc',1);
     });
     paint();
   }
@@ -171,9 +174,18 @@
     });
     const [x,y,z]=nodes[names[Math.floor(t/2)%names.length]],f=t%2/2;
     if(z>0){ctx.globalAlpha=1-f;circle(ctx,x*r,y*r,(.04+f*.13)*r,'#ff6269',1);ctx.globalAlpha=1;}
+    if(!selected && angle===home.angle && tilt===home.tilt){
+      const [a,b]=nodes.Buldana, px=a*r, py=b*r;
+      const offset=max(24,min(38,r*.17));
+      ctx.strokeStyle='#ffa0ab';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(px,py+max(8,r*.05));ctx.lineTo(px,py+offset);ctx.stroke();
+      ctx.font='600 11px Jet, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='#090a0de8';ctx.fillRect(px-31,py+offset,62,19);
+      ctx.fillStyle='#ffced3';ctx.fillText('Buldana',px,py+offset+10);
+    }
     if(selected && nodes[selected][2]>=0){
       const [a,b]=nodes[selected];
-      const label=selected==='Dubai'?'Dubai, UAE':selected;
+      const label=selected==='Buldana'?'Buldana · Hometown':selected==='Dubai'?'Dubai, UAE':selected;
       ctx.font='600 11px Jet, monospace';
       ctx.textAlign='center';ctx.textBaseline='middle';
       const width=ctx.measureText(label).width+18;
@@ -187,11 +199,13 @@
   function labelCity(event){
     if(!nodes)return;
     const bounds=view.getBoundingClientRect();
+    const px=(event.clientX-bounds.left)*w/bounds.width-cx;
+    const py=(event.clientY-bounds.top)*h/bounds.height-cy;
     let next=null,closest=event.pointerType==='touch'?20:12;
     for(const name of names){
       const [x,y,z]=nodes[name];
       if(z<0)continue;
-      const distance=Math.hypot(event.clientX-bounds.left-cx-r*x,event.clientY-bounds.top-cy-r*y);
+      const distance=Math.hypot(px-r*x,py-r*y);
       if(distance<closest){closest=distance;next=name;}
     }
     if(selected!==next){selected=next;paint();}
