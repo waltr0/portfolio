@@ -22,10 +22,12 @@
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="globe.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Sumit Sunil Khurpade","alternateName":"WALTR0","url":"https://portfolio-theta-nine-0he6xfu0m8.vercel.app/","sameAs":["https://github.com/waltr0","https://orcid.org/0009-0007-9228-6585","https://www.linkedin.com/in/sumit-khurpade-05a43b2a1/"],"email":"mailto:sumitkhurpade3@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"DKTE Society's Textile & Engineering Institute"},"knowsAbout":["Systems Security","Network Security","Cyber Deception","Machine Learning","Behavioral Biometrics"]}
 </script>
 <script defer src="assets/land.js"></script>
+<script defer src="assets/landmarks.js"></script>
 <script defer src="globe.js"></script>
 <script defer src="main.js"></script>
 <script defer src="evidence.js"></script>
@@ -83,10 +85,35 @@
 <a href="https://drive.google.com/uc?export=download&amp;id=1mqG_VgmG7cEgExEEoHscaKi9UM23fKsS" data-document="resume" download="Sumit_Khurpade_Cybersecurity_Resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="Download research résumé (PDF)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span><span class="dl-label">Download </span>Résumé</span></a>
 </span></div>
 </div>
-<div class="hero-art">
-<canvas id="globe" role="img" aria-label="Interactive ASCII globe connecting my hometown of Buldana, India, with Frankfurt, Paris, New York, Shanghai, Tokyo, Yellowknife, Zurich, Edinburgh, Giza and Dubai, UAE. Hover or tap for city names, drag to rotate, or double-click to reset."></canvas>
+<div class="hero-art" role="group" aria-label="My world">
+<canvas id="globe" role="img" aria-label="Buldana, my hometown, and ten places I’d like to explore. Select a marker for my plans, drag to rotate, or double-click to reset. Use Explore cities for the full list."></canvas>
 <div class="figure-data"><i></i> Local time <span> / </span><time id="localtime">IST</time></div>
+<button type="button" id="explore-cities" aria-controls="city-panel" aria-expanded="false" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>Explore cities</button>
 <button id="motion" class="square" title="Pause globe" aria-label="Pause globe"><svg class="ico i-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></button>
+<div id="city-panel" role="region" aria-label="City explorer" hidden>
+  <div class="city-nav">
+    <button type="button" id="city-exit" aria-label="Back to globe"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left"/></svg>Globe</button>
+    <div id="city-step">
+      <button type="button" id="city-menu" aria-label="All cities" title="All cities"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg></button>
+      <span id="city-count"></span>
+      <button type="button" id="city-prev" aria-label="Previous city"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+      <button type="button" id="city-next" aria-label="Next city"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+    </div>
+  </div>
+  <div id="city-index">
+    <h2>Explore cities<span>.</span></h2>
+    <div id="city-options"></div>
+  </div>
+  <div id="city-story" hidden aria-live="polite" aria-atomic="true">
+    <div class="city-heading"><p id="city-country"></p><h2 id="city-name"></h2></div>
+    <button type="button" id="city-plate" aria-pressed="false" title="Enlarge the binary sketch">
+      <canvas id="city-drawing" aria-hidden="true"></canvas>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+    </button>
+    <p id="city-landmark"></p>
+    <p id="city-plan"></p>
+  </div>
+</div>
 </div>
 </div></div>
 <section id="research" class="wrap block studies">
